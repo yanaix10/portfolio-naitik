@@ -67,6 +67,8 @@ export function AboutSection() {
                   <PillLink
                     href={profile.cv}
                     download="Naitik_Yadav_CV.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="px-5 py-3"
                     icon={icons.download.outline}
                   >
