@@ -2,5 +2,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "naitikyadav",
   "compatibility_date": "2026-09-24",
-  "pages_build_output_dir": "./dist"
+  "pages_build_output_dir": "./dist",
+  "vars": {
+    "CONTACT_TO_EMAIL": "naitik.yadav641@gmail.com",
+    "CONTACT_FROM_EMAIL": "Portfolio <onboarding@resend.dev>"
+  }
 }
