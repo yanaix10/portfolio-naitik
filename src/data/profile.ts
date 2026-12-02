@@ -29,7 +29,7 @@ export const profile = {
   website: "https://naitikyadav.pages.dev",
   cv: "/CV.pdf",
   statement:
-    "I engineer high-performance web interfaces, type-safe frontend architectures, and real-time UI systems - contributing upstream to open-source software.",
+    "I engineer fast, responsive web interfaces - combining clean frontend architecture, fluid interactions, and accessible UI built for real-world scale.",
   bio: [
     "I am Naitik Yadav, a 3rd-year B.Tech Computer Science & Engineering student at SRM University AP. I love building high-performance web applications, engineering scalable backend architectures, and deep-dive code debugging. Passionate about systems programming and open-source software, I actively contribute to projects like OpenSearch (Linux Foundation / AWS) and develop on Arch Linux as my daily driver.",
   ],

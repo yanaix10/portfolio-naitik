@@ -25,8 +25,8 @@ export function ContactSection() {
                 id="contact-heading"
               />
               <p className="t-body mt-6 max-w-lg text-balance">
-                Always happy to chat about full-stack engineering, systems
-                programming, open-source contributions, or new opportunities.
+                Always happy to chat about interesting projects and open to any
+                new opportunity.
               </p>
             </Reveal>
 
