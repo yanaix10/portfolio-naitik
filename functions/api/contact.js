@@ -61,11 +61,31 @@ function isRateLimited(ip) {
 	return recent.length > RATE_LIMIT_MAX_REQUESTS;
 }
 
+function extractSenderAddress(configuredFrom) {
+	const match = /<([^>]+)>/.exec(configuredFrom);
+	return (match ? match[1] : configuredFrom).trim();
+}
+
+function sanitizeDisplayName(value) {
+	return value
+		.replace(/[\r\n"\\<>]/g, " ")
+		.replace(/\s+/g, " ")
+		.trim();
+}
+
 async function sendEmail(env, { name, email, message }) {
 	const to = env.CONTACT_TO_EMAIL || "naitik.yadav641@gmail.com";
-	const from = env.CONTACT_FROM_EMAIL || "Portfolio <naitik.yadav641@gmail.com>";
-	// Keep header injection out of the subject line.
+	const configuredFrom =
+		env.CONTACT_FROM_EMAIL || "Portfolio <onboarding@resend.dev>";
+	const senderAddress = extractSenderAddress(configuredFrom);
+	// Keep header injection out of the subject line and display name.
 	const safeName = name.replace(/[\r\n]+/g, " ");
+	const displayName = sanitizeDisplayName(
+		email ? `${safeName} (${email})` : safeName,
+	);
+	const from = displayName
+		? `"${displayName}" <${senderAddress}>`
+		: configuredFrom;
 	const emailLine = email
 		? `<p><strong>Email:</strong> ${escapeHtml(email)}</p>`
 		: "<p><strong>Email:</strong> (not provided)</p>";
