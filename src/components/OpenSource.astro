@@ -143,15 +143,6 @@ const hasContributions = contributions.length > 0;
                 </a>
               </div>
 
-              <!-- Live Sync Status Banner -->
-              <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-gray-50 dark:bg-gray-800/60 border border-gray-100 dark:border-gray-700/60 text-[11px] font-mono text-gray-500 dark:text-gray-400">
-                <span class="inline-flex items-center gap-1.5">
-                  <span id="oss-live-indicator" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span id="oss-live-status-text">GitHub Live Sync Active</span>
-                </span>
-                <span class="text-[10px] text-gray-400 font-mono">Auto-updates</span>
-              </div>
-
               <a
                 href="https://github.com/yanaix10?tab=repositories"
                 target="_blank"
@@ -435,8 +426,6 @@ const hasContributions = contributions.length > 0;
     const totalEl = document.getElementById("oss-live-total-prs");
     const mergedEl = document.getElementById("oss-live-merged-prs");
     const openEl = document.getElementById("oss-live-open-prs");
-    const statusTextEl = document.getElementById("oss-live-status-text");
-    const indicatorEl = document.getElementById("oss-live-indicator");
 
     const FALLBACK_TOTAL = 18;
     const FALLBACK_MERGED = 10;
@@ -445,14 +434,10 @@ const hasContributions = contributions.length > 0;
     const CACHE_KEY = "oss_pr_stats_yanaix10_v5";
     const CACHE_TTL = 3 * 60 * 1000; // 3 minutes cache
 
-    function applyStats(total: number, merged: number, open: number, label: string) {
+    function applyStats(total: number, merged: number, open: number) {
       if (totalEl && total !== undefined) totalEl.textContent = String(total);
       if (mergedEl && merged !== undefined) mergedEl.textContent = String(merged);
       if (openEl && open !== undefined) openEl.textContent = String(open);
-      if (statusTextEl && label) statusTextEl.textContent = label;
-      if (indicatorEl) {
-        indicatorEl.className = "w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse";
-      }
     }
 
     // 1. Instant hydration from cache if fresh
@@ -461,7 +446,7 @@ const hasContributions = contributions.length > 0;
       if (cached) {
         const parsed = JSON.parse(cached);
         if (Date.now() - parsed.timestamp < CACHE_TTL) {
-          applyStats(parsed.total, parsed.merged, parsed.open, "GitHub Live Sync Active");
+          applyStats(parsed.total, parsed.merged, parsed.open);
           return;
         }
       }
@@ -492,7 +477,7 @@ const hasContributions = contributions.length > 0;
         const merged = typeof mergedData?.total_count === "number" ? mergedData.total_count : FALLBACK_MERGED;
         const open = typeof openData?.total_count === "number" ? openData.total_count : Math.max(0, total - merged);
 
-        applyStats(total, merged, open, "GitHub Live Sync Active");
+        applyStats(total, merged, open);
 
         try {
           localStorage.setItem(
@@ -502,10 +487,10 @@ const hasContributions = contributions.length > 0;
         } catch {}
       } else {
         // Fallback gracefully (e.g. rate limit reached)
-        applyStats(FALLBACK_TOTAL, FALLBACK_MERGED, FALLBACK_OPEN, "Live Tracked • Synced");
+        applyStats(FALLBACK_TOTAL, FALLBACK_MERGED, FALLBACK_OPEN);
       }
     } catch {
-      applyStats(FALLBACK_TOTAL, FALLBACK_MERGED, FALLBACK_OPEN, "Live Tracked • Synced");
+      applyStats(FALLBACK_TOTAL, FALLBACK_MERGED, FALLBACK_OPEN);
     }
   }
 
