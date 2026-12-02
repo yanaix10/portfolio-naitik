@@ -55,7 +55,6 @@ export const profile = {
       items: [
         "Playwright",
         "Vitest",
-        "Jest",
         "Linux",
         "Docker",
         "Git",
