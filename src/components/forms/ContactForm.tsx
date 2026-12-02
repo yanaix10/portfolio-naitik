@@ -40,7 +40,7 @@ export function ContactForm() {
 
 			const data = await response.json().catch(() => null);
 
-			if (!response.ok) {
+			if (!response.ok || !data?.ok) {
 				throw new Error(
 					data?.error ?? "Something went wrong. Please try again.",
 				);
