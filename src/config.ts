@@ -1,6 +1,6 @@
 export const siteConfig = {
   name: "Naitik Yadav",
-  title: "Backend & Systems Enthusiast | Full-Stack Developer",
+  title: "Full Stack Engineer",
   description: "Portfolio website of Naitik Yadav",
   accentColor: "#6366f1",
   social: {
