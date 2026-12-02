@@ -1,35 +1,43 @@
 /**
- * Contact form endpoint: POST /api/contact
+ * Contact form endpoints: GET & POST /api/contact
  *
- * Runs as a Cloudflare Pages Function (or Worker). It validates the
- * submission and forwards it to Resend, which delivers it to the
- * portfolio owner's inbox. The Resend API key never reaches the browser.
+ * Runs as a Cloudflare Pages Function. Validates the submission, enforces
+ * origin checks, honeypot/timing anti-bot checks, edge rate limiting, and
+ * optional Cloudflare Turnstile verification before forwarding to Resend.
  *
  * Required environment variable:
  *   RESEND_API_KEY: from https://resend.com/api-keys
  *
+ * Recommended anti-spam environment variables:
+ *   TURNSTILE_SITE_KEY: public Cloudflare Turnstile site key
+ *   TURNSTILE_SECRET_KEY: secret Cloudflare Turnstile key (from Cloudflare dashboard)
+ *
  * Optional environment variables:
  *   CONTACT_TO_EMAIL: destination inbox (default: naitik.yadav641@gmail.com)
- *   CONTACT_FROM_EMAIL: verified sender (default: Portfolio <naitik.yadav641@gmail.com>)
- *
- * For local development put them in a git-ignored `.dev.vars` file.
+ *   CONTACT_FROM_EMAIL: verified sender (default: Portfolio <onboarding@resend.dev>)
  */
 
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
+const TURNSTILE_VERIFY_ENDPOINT =
+	"https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
-const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
-const RATE_LIMIT_MAX_REQUESTS = 5;
+const RATE_LIMIT_WINDOW_SECONDS = 10 * 60; // 10 minutes
+const RATE_LIMIT_WINDOW_MS = RATE_LIMIT_WINDOW_SECONDS * 1000;
+const RATE_LIMIT_MAX_REQUESTS = 4;
+const MIN_SUBMIT_ELAPSED_MS = 1500;
 const MAX_FIELD_LENGTHS = { name: 100, email: 254, message: 5000 };
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-// Best-effort, in-memory rate limiting (per isolate, good enough to stop
-// casual abuse; use Workers KV or a Durable Object for strict guarantees).
+// In-memory rate-limit fallback when Cloudflare Cache API is unavailable.
 const requestLog = new Map();
 
-function jsonResponse(body, status = 200) {
+function jsonResponse(body, status = 200, extraHeaders = {}) {
 	return new Response(JSON.stringify(body), {
 		status,
-		headers: { "content-type": "application/json" },
+		headers: {
+			"content-type": "application/json",
+			...extraHeaders,
+		},
 	});
 }
 
@@ -42,14 +50,38 @@ function escapeHtml(value) {
 		.replace(/'/g, "&#039;");
 }
 
-function isRateLimited(ip) {
-	const now = Date.now();
+function isSameOrigin(request) {
+	let expectedOrigin;
+	try {
+		expectedOrigin = new URL(request.url).origin;
+	} catch {
+		return false;
+	}
+
+	const origin = request.headers.get("origin");
+	if (origin) {
+		return origin === expectedOrigin;
+	}
+
+	const referer = request.headers.get("referer");
+	if (referer) {
+		try {
+			return new URL(referer).origin === expectedOrigin;
+		} catch {
+			return false;
+		}
+	}
+
+	return false;
+}
+
+function isOverMemoryRateLimit(ip, now) {
 	const windowStart = now - RATE_LIMIT_WINDOW_MS;
 	const recent = (requestLog.get(ip) ?? []).filter((time) => time > windowStart);
 	recent.push(now);
 	requestLog.set(ip, recent);
 
-	// Opportunistic cleanup so the map cannot grow forever.
+	// Opportunistic cleanup so the map cannot grow unboundedly.
 	if (requestLog.size > 1000) {
 		for (const [key, times] of requestLog) {
 			if (times.every((time) => time <= windowStart)) {
@@ -59,6 +91,112 @@ function isRateLimited(ip) {
 	}
 
 	return recent.length > RATE_LIMIT_MAX_REQUESTS;
+}
+
+async function isOverEdgeCacheRateLimit(ip, now) {
+	if (typeof caches === "undefined" || !caches.default) {
+		return false;
+	}
+
+	try {
+		const cacheKey = new Request(
+			`https://rate-limit.internal/contact?ip=${encodeURIComponent(ip)}`,
+		);
+		const existing = await caches.default.match(cacheKey);
+		let count = 0;
+		let resetAt = now + RATE_LIMIT_WINDOW_MS;
+
+		if (existing) {
+			const record = await existing.json().catch(() => null);
+			if (
+				record &&
+				typeof record.count === "number" &&
+				typeof record.resetAt === "number" &&
+				record.resetAt > now
+			) {
+				count = record.count;
+				resetAt = record.resetAt;
+			}
+		}
+
+		const nextCount = count + 1;
+		const ttlSeconds = Math.max(
+			1,
+			Math.ceil((resetAt - now) / 1000),
+		);
+
+		await caches.default.put(
+			cacheKey,
+			new Response(JSON.stringify({ count: nextCount, resetAt }), {
+				headers: {
+					"content-type": "application/json",
+					"cache-control": `public, max-age=${ttlSeconds}`,
+				},
+			}),
+		);
+
+		return nextCount > RATE_LIMIT_MAX_REQUESTS;
+	} catch (error) {
+		console.warn("Edge cache rate-limit fallback:", error);
+		return false;
+	}
+}
+
+async function isRateLimited(ip) {
+	const now = Date.now();
+	const memoryLimited = isOverMemoryRateLimit(ip, now);
+	const cacheLimited = await isOverEdgeCacheRateLimit(ip, now);
+	return memoryLimited || cacheLimited;
+}
+
+function isValidSubmitTiming(startedAt, now = Date.now()) {
+	if (typeof startedAt !== "number" || !Number.isFinite(startedAt)) {
+		return false;
+	}
+	const elapsed = now - startedAt;
+	return elapsed >= MIN_SUBMIT_ELAPSED_MS && startedAt <= now + 60_000;
+}
+
+async function verifyTurnstile(secretKey, token, ip) {
+	if (typeof token !== "string" || !token.trim()) {
+		return {
+			ok: false,
+			status: 400,
+			error: "Please complete the verification check and try again.",
+		};
+	}
+
+	try {
+		const response = await fetch(TURNSTILE_VERIFY_ENDPOINT, {
+			method: "POST",
+			headers: { "content-type": "application/json" },
+			body: JSON.stringify({
+				secret: secretKey,
+				response: token.trim(),
+				remoteip: ip,
+			}),
+			signal: AbortSignal.timeout(10_000),
+		});
+
+		const result = await response.json().catch(() => null);
+		if (!response.ok || !result?.success) {
+			console.warn("Turnstile verification rejected:", result?.["error-codes"]);
+			return {
+				ok: false,
+				status: 403,
+				error: "Verification check failed. Please retry and submit again.",
+			};
+		}
+
+		return { ok: true };
+	} catch (error) {
+		console.error("Turnstile verification error:", error);
+		return {
+			ok: false,
+			status: 502,
+			error: "Unable to verify request right now. Please try again later.",
+		};
+	}
 }
 
 function extractSenderAddress(configuredFrom) {
@@ -80,34 +218,25 @@ async function sendEmail(env, { name, email, message }) {
 	const senderAddress = extractSenderAddress(configuredFrom);
 	// Keep header injection out of the subject line and display name.
 	const safeName = name.replace(/[\r\n]+/g, " ");
-	const displayName = sanitizeDisplayName(
-		email ? `${safeName} (${email})` : safeName,
-	);
+	const displayName = sanitizeDisplayName(`${safeName} (${email})`);
 	const from = displayName
 		? `"${displayName}" <${senderAddress}>`
 		: configuredFrom;
-	const emailLine = email
-		? `<p><strong>Email:</strong> ${escapeHtml(email)}</p>`
-		: "<p><strong>Email:</strong> (not provided)</p>";
 
 	const body = {
 		from,
 		to: [to],
+		reply_to: email,
 		subject: `New message from ${safeName} via naitikyadav.pages.dev`,
-		text: `Name: ${name}\nEmail: ${email || "(not provided)"}\n\n${message}`,
+		text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
 		html: `
 				<h2>New message from your portfolio</h2>
 				<p><strong>Name:</strong> ${escapeHtml(name)}</p>
-				${emailLine}
+				<p><strong>Email:</strong> ${escapeHtml(email)}</p>
 				<p><strong>Message:</strong></p>
 				<p>${escapeHtml(message).replace(/\n/g, "<br />")}</p>
 			`,
 	};
-
-	// Only set reply_to when the visitor actually left an email address.
-	if (email) {
-		body.reply_to = email;
-	}
 
 	const response = await fetch(RESEND_ENDPOINT, {
 		method: "POST",
@@ -126,6 +255,19 @@ async function sendEmail(env, { name, email, message }) {
 	return true;
 }
 
+export function onRequestGet(context) {
+	const siteKey =
+		typeof context.env?.TURNSTILE_SITE_KEY === "string"
+			? context.env.TURNSTILE_SITE_KEY.trim()
+			: "";
+
+	return jsonResponse(
+		{ ok: true, turnstileSiteKey: siteKey },
+		200,
+		{ "cache-control": "no-store" },
+	);
+}
+
 export async function onRequestPost(context) {
 	const { request, env } = context;
 
@@ -137,10 +279,14 @@ export async function onRequestPost(context) {
 		);
 	}
 
+	if (!isSameOrigin(request)) {
+		return jsonResponse({ error: "Invalid request origin." }, 403);
+	}
+
 	const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
-	if (isRateLimited(ip)) {
+	if (await isRateLimited(ip)) {
 		return jsonResponse(
-			{ error: "Too many messages. Please try again in a minute." },
+			{ error: "Too many messages sent recently. Please try again in a few minutes." },
 			429,
 		);
 	}
@@ -152,9 +298,20 @@ export async function onRequestPost(context) {
 		return jsonResponse({ error: "Invalid request body." }, 400);
 	}
 
+	if (!payload || typeof payload !== "object") {
+		return jsonResponse({ error: "Invalid request body." }, 400);
+	}
+
 	// Honeypot field: bots fill it in, humans never see it. Drop silently.
 	if (payload.honeypot) {
 		return jsonResponse({ ok: true });
+	}
+
+	if (!isValidSubmitTiming(payload.startedAt)) {
+		return jsonResponse(
+			{ error: "Please wait a moment before sending your message." },
+			400,
+		);
 	}
 
 	const name = typeof payload.name === "string" ? payload.name.trim() : "";
@@ -162,17 +319,20 @@ export async function onRequestPost(context) {
 	const message =
 		typeof payload.message === "string" ? payload.message.trim() : "";
 
-	if (!name || !message) {
-		return jsonResponse({ error: "Name and message are required." }, 400);
+	if (!name || !email || !message) {
+		return jsonResponse(
+			{ error: "Name, email, and message are required." },
+			400,
+		);
 	}
 
-	// Email is optional, but when given it must be valid and reasonably sized.
-	if (email && !EMAIL_PATTERN.test(email)) {
+	if (!EMAIL_PATTERN.test(email)) {
 		return jsonResponse(
 			{ error: "Please provide a valid email address." },
 			400,
 		);
 	}
+
 	if (
 		name.length > MAX_FIELD_LENGTHS.name ||
 		email.length > MAX_FIELD_LENGTHS.email ||
@@ -182,6 +342,20 @@ export async function onRequestPost(context) {
 			{ error: "Your message is too long. Please shorten it." },
 			400,
 		);
+	}
+
+	if (env.TURNSTILE_SECRET_KEY) {
+		const verification = await verifyTurnstile(
+			env.TURNSTILE_SECRET_KEY,
+			payload.turnstileToken,
+			ip,
+		);
+		if (!verification.ok) {
+			return jsonResponse(
+				{ error: verification.error },
+				verification.status,
+			);
+		}
 	}
 
 	try {
