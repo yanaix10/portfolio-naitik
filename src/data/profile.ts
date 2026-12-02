@@ -48,7 +48,7 @@ export const profile = {
     },
     {
       label: "Databases",
-      items: ["MongoDB", "MySQL"],
+      items: ["MongoDB", "MySQL", "Firebase"],
     },
     {
       label: "Testing & Tools",
