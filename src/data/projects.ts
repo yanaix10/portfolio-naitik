@@ -16,7 +16,7 @@ export const projects: readonly Project[] = [
     slug: "skillsphere",
     title: "SkillSphere",
     tagline:
-      "Real-time developer workspace combining 1v1 coding duels, technical quizzes, peer chat, and Google Workspace sync.",
+      "Full-stack student dashboard managing tasks, coursework resources, and real-time coding arenas via OAuth sync.",
     description:
       "Built a responsive developer platform in React 19 and TypeScript featuring interactive practice quizzes, a social community feed with Firestore messaging, task tracking, Google Classroom and Calendar sync, and accessible Radix UI components. Engineered a Monaco Editor 1v1 duel arena powered by Express, Socket.IO, Firebase Auth, MongoDB, and sandboxed Judge0 multi-language execution.",
     role: "Full-stack, Real-time systems",
@@ -37,7 +37,7 @@ export const projects: readonly Project[] = [
     slug: "doodle-io",
     title: "Doodle.io",
     tagline:
-      "Multiplayer HTML5 Canvas drawing & guessing game with live brush streaming and Levenshtein fuzzy matching.",
+      "Real-time WebSocket multiplayer drawing game with live Canvas sync, turn-based lobbies, and fuzzy scoring.",
     description:
       "Architected a responsive multiplayer HTML5 Canvas drawing app over WebSockets with live brush streaming, flood-fill tools, a custom SVG avatar builder, and DoodleBot mode. Designed an object-oriented room state machine handling turn-based timers, public and private lobbies, progressive word hints, and Levenshtein fuzzy guess matching.",
     role: "Full-stack, Game state machine",

@@ -1,8 +1,6 @@
 import { Reveal } from "../../ui/Reveal.js";
 import { profile } from "../../../data/profile.js";
-import { icons } from "../../../assets/icons.js";
 import { SectionHeader } from "../../ui/SectionHeader.js";
-import { PillLink } from "../../ui/PillLink.js";
 
 export function AboutSection() {
   return (
@@ -48,32 +46,19 @@ export function AboutSection() {
 
             <Reveal delay={0.28}>
               <div className="mt-10 pt-8 hairline">
-                <div className="flex flex-wrap items-end justify-between gap-6">
-                  <div className="flex flex-wrap gap-x-10 gap-y-4">
-                    <div>
-                      <span className="t-label block mb-2">Location</span>
-                      <p className="text-(--color-ink) font-medium">
-                        {profile.location}
-                      </p>
-                    </div>
-                    <div>
-                      <span className="t-label block mb-2">University</span>
-                      <p className="text-(--color-ink) font-medium">
-                        SRM University AP · CGPA 8.40
-                      </p>
-                    </div>
+                <div className="flex flex-wrap gap-x-10 gap-y-4">
+                  <div>
+                    <span className="t-label block mb-2">Location</span>
+                    <p className="text-(--color-ink) font-medium">
+                      {profile.location}
+                    </p>
                   </div>
-
-                  <PillLink
-                    href={profile.cv}
-                    download="Naitik_Yadav_CV.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-5 py-3"
-                    icon={icons.download.outline}
-                  >
-                    Download CV
-                  </PillLink>
+                  <div>
+                    <span className="t-label block mb-2">University</span>
+                    <p className="text-(--color-ink) font-medium">
+                      SRM University AP · CGPA 8.40
+                    </p>
+                  </div>
                 </div>
               </div>
             </Reveal>
