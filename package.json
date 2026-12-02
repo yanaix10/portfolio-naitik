@@ -1,20 +1,50 @@
 {
-  "name": "portfolio-naitik",
-  "type": "module",
-  "version": "0.0.1",
-  "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "deploy": "astro build && wrangler pages deploy dist --project-name naitikyadav --branch main",
-    "astro": "astro"
-  },
-  "dependencies": {
-    "@tailwindcss/vite": "^4.1.11",
-    "astro": "^5.12.3",
-    "tailwindcss": "^4.1.11"
-  },
-  "devDependencies": {
-    "wrangler": "^4.86.0"
-  }
+	"name": "naitikyadav_portfolio",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build",
+		"lint": "eslint .",
+		"preview": "vite preview",
+		"deploy": "vite build && wrangler pages deploy dist --project-name naitikyadav --branch main"
+	},
+	"dependencies": {
+		"@iconify/react": "^6.0.2",
+		"@tailwindcss/vite": "^4.1.11",
+		"lenis": "^1.3.27",
+		"motion": "^12.34.0",
+		"react": "^19.1.0",
+		"react-dom": "^19.1.0",
+		"tailwindcss": "^4.1.11"
+	},
+	"devDependencies": {
+		"@eslint/js": "^9.30.1",
+		"@types/react": "^19.1.10",
+		"@types/react-dom": "^19.1.7",
+		"@vitejs/plugin-react": "^4.6.0",
+		"eslint": "^9.30.1",
+		"eslint-plugin-react-hooks": "^5.2.0",
+		"eslint-plugin-react-refresh": "^0.4.20",
+		"globals": "^16.3.0",
+		"terser": "^5.46.1",
+		"typescript-eslint": "^8.46.0",
+		"typescript": "^5.9.2",
+		"vite": "^7.0.4",
+		"vite-plugin-compression": "^0.5.1",
+		"wrangler": "^4.86.0"
+	},
+	"overrides": {
+		"@babel/core": "7.29.7",
+		"@babel/template": "7.29.7",
+		"@babel/traverse": "7.29.7",
+		"@babel/generator": "7.29.7",
+		"@babel/helpers": "7.29.7",
+		"@babel/helper-module-transforms": "7.29.7",
+		"@babel/helper-compilation-targets": "7.29.7",
+		"@babel/types": "7.29.7",
+		"@babel/parser": "7.29.7",
+		"@babel/code-frame": "7.29.7"
+	}
 }

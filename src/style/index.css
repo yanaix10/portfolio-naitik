@@ -1,0 +1,399 @@
+@import "tailwindcss";
+
+@theme {
+	--font-sans: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--font-display: "Clash Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+	/* Warm paper ground, near-black ink, orange accent */
+	--color-bg: #faf8f5;
+	--color-bg-soft: #f3efe8;
+	--color-ink: #1a1816;
+	--color-ink-muted: #6b655e;
+	--color-ink-faint: #a39b92;
+	--color-accent: #f25c2a;
+	--color-accent-light: #ffeee7;
+	--color-line: rgba(26, 24, 22, 0.1);
+
+	--spacing-section: clamp(5rem, 12vh, 10rem);
+	--spacing-gap: clamp(1rem, 3vw, 2.5rem);
+}
+
+@layer base {
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	html {
+		scroll-behavior: smooth;
+		scroll-padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+		-webkit-text-size-adjust: 100%;
+		overscroll-behavior-y: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+		}
+	}
+
+	body {
+		margin: 0;
+		background-color: var(--color-bg);
+		color: var(--color-ink);
+		font-family: var(--font-sans);
+		font-size: 16px;
+		line-height: 1.55;
+		overscroll-behavior-y: none;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+	}
+
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6,
+	p {
+		margin: 0;
+	}
+
+	a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	button {
+		font: inherit;
+		color: inherit;
+		background: none;
+		border: none;
+		cursor: pointer;
+	}
+
+	button,
+	a,
+	[role="button"],
+	input,
+	textarea,
+	select {
+		touch-action: manipulation;
+	}
+
+	button,
+	[role="button"] {
+		user-select: none;
+		-webkit-user-select: none;
+		-webkit-touch-callout: none;
+	}
+
+	img {
+		display: block;
+		max-width: 100%;
+	}
+
+	::selection {
+		background-color: var(--color-accent);
+		color: white;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 3px;
+	}
+}
+
+@layer components {
+	.site-header {
+		padding-top: env(safe-area-inset-top, 0px);
+	}
+
+	/* Both sit below the fixed header, whose height includes the safe-area inset.
+	   Absolute rather than fixed: the header's backdrop blur makes it the
+	   containing block for fixed children, collapsing their viewport height. */
+	.mobile-menu-scrim {
+		top: 100%;
+		height: calc(100dvh - 4rem - env(safe-area-inset-top, 0px));
+	}
+
+	.mobile-menu-panel {
+		max-height: calc(100svh - 4rem - env(safe-area-inset-top, 0px));
+	}
+
+	.site-footer {
+		padding-block: 2rem;
+		padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+	}
+
+	/* The footer is the bottom strip of the contact screen, not a screen of its
+	   own. On the paged breakpoint the contact section gives up exactly the
+	   footer's height — 2rem top padding + 2rem bottom padding + one 1.25rem
+	   text row + the hairline — so the two together fill one viewport and the
+	   pager only needs a single stop. SectionSnap measures the real footer and
+	   merges the stops if this estimate ever drifts. */
+	@media (min-width: 72rem) and (min-height: 53.5rem) {
+		#contact.section {
+			min-height: calc(
+				100svh - 5.3125rem - env(safe-area-inset-bottom, 0px)
+			);
+		}
+	}
+
+	.hero-section {
+		padding-top: calc(5rem + env(safe-area-inset-top, 0px));
+		padding-bottom: 3rem;
+		/* The name's dot carries an oversized, invisible tap target. Clip only
+		   horizontally so that target cannot widen the page on small phones. */
+		overflow-x: clip;
+	}
+
+	.container-main {
+		width: min(92vw, 72rem);
+		margin-inline: auto;
+	}
+
+	.t-display {
+		font-family: var(--font-display);
+		font-weight: 600;
+		line-height: 0.92;
+		letter-spacing: -0.03em;
+	}
+
+	.t-headline {
+		font-family: var(--font-display);
+		font-weight: 600;
+		line-height: 1;
+		letter-spacing: -0.02em;
+	}
+
+	.t-label {
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-ink-faint);
+	}
+
+	.t-body {
+		font-size: clamp(1rem, 1.1vw, 1.15rem);
+		line-height: 1.65;
+		color: var(--color-ink-muted);
+	}
+
+	/* One section = one screen of the strict pager. `min-height` (not `height`)
+	   lets unusually tall content grow into a second page instead of being
+	   clipped; SectionSnap adds a bottom-aligned stop for those. */
+	.section {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		min-height: 100vh;
+		min-height: 100svh;
+		padding-block: calc(var(--spacing-section) + env(safe-area-inset-top, 0px))
+			var(--spacing-section);
+	}
+
+	.hairline {
+		border-top: 1px solid var(--color-line);
+	}
+
+	/* The pinned conversation clears the fixed header on each breakpoint. */
+	.beyond-panel {
+		padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+		padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+	}
+
+	@media (min-width: 40rem) {
+		.beyond-panel {
+			padding-top: calc(6rem + env(safe-area-inset-top, 0px));
+			padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+		}
+	}
+
+	.hairline-v {
+		border-left: 1px solid var(--color-line);
+	}
+
+	.link-underline {
+		position: relative;
+		display: inline-block;
+	}
+
+	.link-underline::after {
+		content: "";
+		position: absolute;
+		left: 0;
+		bottom: -0.1em;
+		width: 100%;
+		height: 1.5px;
+		background-color: currentColor;
+		transform: scaleX(0);
+		transform-origin: right;
+		transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.link-underline:hover::after {
+			transform: scaleX(1);
+			transform-origin: left;
+		}
+	}
+
+	/* The full stop after the hero name is also the trigger for the tulip
+	   easter egg. The glyph is only a few pixels wide, so ::before carries the
+	   tap target without shifting the text. */
+	.title-dot {
+		/* The two poses the dot plays when it is clicked. The invitation below
+		   replays exactly these, so the hint looks like the interaction. */
+		--dot-lift: translateY(-0.06em) scale(1.1);
+		--dot-press: translateY(0.02em) scale(1.02);
+		/* The one strong ease-out this site already types by hand; the same
+		   curve src/lib/motion.ts exports as EASE_OUT_EXPO. */
+		--dot-ease: cubic-bezier(0.16, 1, 0.3, 1);
+		position: relative;
+		display: inline-block;
+		color: var(--color-accent);
+		/* Rising into a hover, and settling back out of a press, take this
+		   long. The press itself snaps: see the rule below the poses. */
+		transition: transform 200ms var(--dot-ease);
+	}
+
+	.title-dot::before {
+		content: "";
+		position: absolute;
+		/* Carry a real touch target around the glyph without shifting the text.
+		   The horizontal reach is generous because the stop is only a few px wide. */
+		inset: -0.35rem -0.8em -0.35rem -0.15em;
+		border-radius: 999px;
+	}
+
+	/* While the egg is still undiscovered, the dot asks to be clicked by
+	   replaying the exact poses it plays for the pointer. */
+	.title-dot.is-lifted {
+		transform: var(--dot-lift);
+	}
+
+	.title-dot.is-pressed {
+		transform: var(--dot-press);
+	}
+
+	/* A press is an answer, not a drift, so it snaps in. Coming out of it is
+	   the slow half, covered by the transition on .title-dot above. */
+	.title-dot.is-pressed,
+	.title-dot:active {
+		transition: transform 120ms var(--dot-ease);
+	}
+
+	/* Kept last so a real hover or click always beats the invitation. Touch
+	   has no hover: without the capability query the lift sticks after a tap. */
+	@media (hover: hover) and (pointer: fine) {
+		.title-dot:hover {
+			transform: var(--dot-lift);
+		}
+	}
+
+	.title-dot:active {
+		transform: var(--dot-press);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.link-underline::after {
+			transition: none;
+		}
+
+		/* The invitation is movement, so it simply does not play: the hook
+		   stops scheduling it. This keeps a stray pose inert, and never dims
+		   the dot — with transitions forced to 0.01ms a dim is a blink. */
+		.title-dot.is-lifted,
+		.title-dot.is-pressed {
+			transform: none;
+		}
+
+		/* Direct pointer feedback survives, as a dim rather than movement. */
+		.title-dot:active {
+			transform: none;
+			opacity: 0.7;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+		.title-dot:hover {
+			transform: none;
+			opacity: 0.7;
+		}
+	}
+}
+
+@keyframes typingBounce {
+	0%, 60%, 100% { transform: translateY(0); }
+	30% { transform: translateY(-6px); }
+}
+
+@layer utilities {
+	.text-balance {
+		text-wrap: balance;
+	}
+
+	.accent-dot::after {
+		content: ".";
+		color: var(--color-accent);
+	}
+}
+
+/* Short viewports: compact spacing so the name, statement and calls to action
+   fit cleanly above the fold. */
+@media (max-height: 43.75rem) {
+	.hero-section {
+		padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+		padding-bottom: 1rem;
+	}
+
+	.hero-eyebrow {
+		margin-bottom: 0.25rem;
+	}
+
+	.hero-copy h1 {
+		font-size: clamp(2rem, 9vw, 3.5rem);
+	}
+
+	.hero-statement {
+		margin-top: 0.75rem;
+		font-size: 0.9375rem;
+		line-height: 1.5;
+	}
+
+	.hero-actions {
+		margin-top: 1rem;
+		gap: 0.75rem;
+	}
+}
+
+@media (max-height: 43.75rem) and (min-width: 40rem) {
+	.hero-section {
+		padding-top: calc(6rem + env(safe-area-inset-top, 0px));
+	}
+
+	.hero-copy {
+		text-align: left;
+	}
+
+	.hero-statement {
+		margin-inline: 0;
+	}
+
+	.hero-actions {
+		justify-content: flex-start;
+	}
+}
