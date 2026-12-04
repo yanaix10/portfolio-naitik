@@ -36,23 +36,23 @@ export const profile = {
   skills: [
     {
       label: "Languages",
-      items: ["C/C++", "TypeScript", "JavaScript", "Go"],
+      items: ["C", "C++", "TypeScript", "JavaScript", "Go"],
     },
     {
       label: "Frontend",
-      items: ["React", "Tailwind", "HTML", "CSS"],
+      items: ["React", "Tailwind CSS", "HTML", "CSS"],
     },
     {
       label: "Backend",
-      items: ["Node.js", "Express"],
+      items: ["Node.js", "Express", "Firebase"],
     },
     {
       label: "Databases",
-      items: ["MongoDB", "MySQL", "Firebase"],
+      items: ["MongoDB", "MySQL"],
     },
     {
       label: "Tools",
-      items: ["Linux", "Docker", "Git", "GitHub", "CMake"],
+      items: ["Docker", "Git", "GitHub", "CMake"],
     },
   ] as readonly SkillGroup[],
   education: [

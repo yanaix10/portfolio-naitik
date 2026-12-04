@@ -70,7 +70,7 @@ export const projects: readonly Project[] = [
     role: "Systems & CLI",
     year: 2026,
     status: "shipped",
-    tech: ["Go", "Bubble Tea", "Docker", "Linux"],
+    tech: ["Go", "Bubble Tea", "Docker"],
     repo: "https://github.com/yanaix10/hey",
   },
   {
