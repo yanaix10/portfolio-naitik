@@ -36,15 +36,15 @@ export const profile = {
   skills: [
     {
       label: "Languages",
-      items: ["C/C++", "TypeScript", "JavaScript (ES6+)", "Go"],
+      items: ["C/C++", "TypeScript", "JavaScript", "Go"],
     },
     {
-      label: "Frontend & UI",
-      items: ["React", "HTML5", "CSS3", "Tailwind CSS", "Vite"],
+      label: "Frontend",
+      items: ["React", "Tailwind", "HTML", "CSS"],
     },
     {
       label: "Backend",
-      items: ["Node.js", "Express.js", "REST APIs", "WebSockets"],
+      items: ["Node.js", "Express"],
     },
     {
       label: "Databases",
