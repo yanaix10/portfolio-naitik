@@ -16,7 +16,7 @@ export const projects: readonly Project[] = [
     slug: "skillsphere",
     title: "SkillSphere",
     tagline:
-      "Full-stack student dashboard managing tasks, coursework resources, and real-time coding arenas via OAuth sync.",
+      "An all-in-one student workspace for managing academics, job applications, and competitive coding practices.",
     description:
       "Built a responsive developer platform in React 19 and TypeScript featuring interactive practice quizzes, a social community feed with Firestore messaging, task tracking, Google Classroom and Calendar sync, and accessible Radix UI components. Engineered a Monaco Editor 1v1 duel arena powered by Express, Socket.IO, Firebase Auth, MongoDB, and sandboxed Judge0 multi-language execution.",
     role: "Full-stack, Real-time systems",
