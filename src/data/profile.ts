@@ -40,7 +40,7 @@ export const profile = {
     },
     {
       label: "Frontend",
-      items: ["React", "Tailwind CSS", "HTML", "CSS"],
+      items: ["React", "Vite", "HTML", "Tailwind CSS"],
     },
     {
       label: "Backend",
