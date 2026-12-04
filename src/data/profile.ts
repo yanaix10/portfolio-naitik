@@ -51,16 +51,8 @@ export const profile = {
       items: ["MongoDB", "MySQL", "Firebase"],
     },
     {
-      label: "Testing & Tools",
-      items: [
-        "Playwright",
-        "Vitest",
-        "Linux",
-        "Docker",
-        "Git",
-        "GitHub Actions",
-        "CMake",
-      ],
+      label: "Tools",
+      items: ["Linux", "Docker", "Git", "GitHub", "CMake"],
     },
   ] as readonly SkillGroup[],
   education: [

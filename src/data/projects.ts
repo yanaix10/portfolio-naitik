@@ -37,7 +37,7 @@ export const projects: readonly Project[] = [
     slug: "doodle-io",
     title: "Doodle.io",
     tagline:
-      "Real-time WebSocket multiplayer drawing game with live Canvas sync, turn-based lobbies, and fuzzy scoring.",
+      "A multiplayer guessing and drawing game built with React.",
     description:
       "Architected a responsive multiplayer HTML5 Canvas drawing app over WebSockets with live brush streaming, flood-fill tools, a custom SVG avatar builder, and DoodleBot mode. Designed an object-oriented room state machine handling turn-based timers, public and private lobbies, progressive word hints, and Levenshtein fuzzy guess matching.",
     role: "Full-stack, Game state machine",
@@ -51,7 +51,7 @@ export const projects: readonly Project[] = [
     slug: "mini-redis",
     title: "Mini-Redis",
     tagline:
-      "Multi-threaded C++17 TCP key-value server with O(1) LRU cache eviction and AOF crash recovery.",
+      "A lightweight, multithreaded Redis-like in-memory data structure store written in C++.",
     description:
       "Constructed a multi-threaded TCP key-value server in C++17 using object-oriented modular design, POSIX sockets, and a worker thread pool for concurrent requests. Implemented an O(1) LRU eviction cache synchronized with reader-writer locks, custom command parsing, and Append-Only File (AOF) logging for deterministic crash recovery.",
     role: "Systems & Concurrency",
