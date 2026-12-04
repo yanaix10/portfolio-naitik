@@ -64,7 +64,7 @@ export const projects: readonly Project[] = [
     slug: "hey",
     title: "hey",
     tagline:
-      "End-to-end encrypted Go terminal chat daemon with TLS 1.3 blind relay, mDNS discovery, and voice notes.",
+      "An end-to-end encrypted terminal-based chat app written in Go with peer discovery.",
     description:
       "Built an autonomous Go background daemon decoupled from a Bubble Tea TUI client with AES-256-GCM authenticated encryption, ephemeral 6-digit OTP pairing, local mDNS peer discovery, TLS 1.3 cloud relay routing, and 16 kHz mono PCM voice notes.",
     role: "Systems & CLI",
