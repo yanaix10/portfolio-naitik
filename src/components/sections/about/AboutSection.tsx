@@ -49,19 +49,11 @@ export function AboutSection() {
             <Reveal delay={0.28}>
               <div className="mt-10 pt-8 hairline">
                 <div className="flex flex-wrap items-end justify-between gap-6">
-                  <div className="flex flex-wrap gap-x-10 gap-y-4">
-                    <div>
-                      <span className="t-label block mb-2">Location</span>
-                      <p className="text-(--color-ink) font-medium">
-                        {profile.location}
-                      </p>
-                    </div>
-                    <div>
-                      <span className="t-label block mb-2">University</span>
-                      <p className="text-(--color-ink) font-medium">
-                        SRM University AP · CGPA 8.40
-                      </p>
-                    </div>
+                  <div>
+                    <span className="t-label block mb-2">Location</span>
+                    <p className="text-(--color-ink) font-medium">
+                      {profile.location}
+                    </p>
                   </div>
 
                   <PillLink

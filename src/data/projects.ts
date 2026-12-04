@@ -57,7 +57,7 @@ export const projects: readonly Project[] = [
     role: "Systems & Concurrency",
     year: 2026,
     status: "shipped",
-    tech: ["C++17", "POSIX Sockets", "OOP", "Reader-Writer Locks", "CMake"],
+    tech: ["C++", "CMake"],
     repo: "https://github.com/yanaix10/mini-redis",
   },
   {
